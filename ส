@@ -1,0 +1,225 @@
+local main = Instance.new("ScreenGui")
+local Frame = Instance.new("Frame")
+local titleLabel = Instance.new("TextLabel") -- Uro Hub Title
+local closebutton = Instance.new("TextButton") -- X (Close)
+local speedDisplay = Instance.new("TextLabel") -- แสดงค่าความเร็ว
+local toggleButton = Instance.new("TextButton") -- Walk Speed ON/OFF
+local btn_plus1 = Instance.new("TextButton") -- +1
+local btn_minus1 = Instance.new("TextButton") -- -1
+local btn_plus10 = Instance.new("TextButton") -- ++10
+local btn_minus10 = Instance.new("TextButton") -- --10
+local btn_plus50 = Instance.new("TextButton") -- x50
+local btn_minus50 = Instance.new("TextButton") -- ÷50
+
+-- กำหนดค่าสีและขนาดมาตรฐาน (ปรับขนาดให้ใหญ่ขึ้น 1.5 เท่า)
+local GRAY_COLOR = Color3.fromRGB(60, 60, 60)
+local TEXT_COLOR = Color3.fromRGB(255, 255, 255)
+local GREEN_ON = Color3.fromRGB(0, 150, 0) 
+local BORDER_SIZE = 1 
+local BUTTON_SIZE = 37 -- **ปรับขนาดปุ่มจาก 25px เป็น 37px**
+local FRAME_WIDTH = 111 -- 37px * 3 columns **(ปรับตามปุ่ม)**
+local FRAME_HEIGHT = 185 -- 37px * 5 rows **(ปรับตามปุ่ม)**
+
+-- ตัวแปร Walk Speed
+local DEFAULT_SPEED = 16
+local currentSpeed = DEFAULT_SPEED
+local walkSpeedEnabled = false
+local players = game:GetService("Players")
+local localPlayer = players.LocalPlayer
+
+main.Name = "UroHub_WalkSpeed"
+main.Parent = localPlayer:WaitForChild("PlayerGui")
+main.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+main.ResetOnSpawn = false
+
+Frame.Parent = main
+Frame.BackgroundColor3 = GRAY_COLOR 
+Frame.BackgroundTransparency = 0
+Frame.BorderColor3 = GRAY_COLOR 
+Frame.BorderSizePixel = BORDER_SIZE 
+Frame.Position = UDim2.new(0.500320168, 0, 0.379746825, 0) 
+Frame.Size = UDim2.new(0, FRAME_WIDTH, 0, FRAME_HEIGHT) -- **ปรับขนาด Frame**
+Frame.Active = true 
+Frame.Draggable = true
+
+-- ***********************************
+-- ********** Core Functions *********
+-- ***********************************
+
+local function getHumanoid()
+    local char = localPlayer.Character
+    return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+local function updateDisplay()
+    speedDisplay.Text = "Speed: " .. math.floor(currentSpeed)
+end
+
+local function setWalkSpeed(speed)
+    local humanoid = getHumanoid()
+    if humanoid then
+        humanoid.WalkSpeed = speed
+    end
+end
+
+local function adjustSpeed(delta)
+    currentSpeed = currentSpeed + delta
+    currentSpeed = math.max(1, currentSpeed)
+    if walkSpeedEnabled then
+        setWalkSpeed(currentSpeed)
+    end
+    updateDisplay()
+end
+
+local function toggleWalkSpeed()
+    walkSpeedEnabled = not walkSpeedEnabled
+    local humanoid = getHumanoid()
+
+    if walkSpeedEnabled then
+        -- Turn ON (สีเขียว)
+        toggleButton.Text = "ON"
+        Frame.BackgroundColor3 = GREEN_ON
+        titleLabel.BackgroundColor3 = GREEN_ON 
+        setWalkSpeed(currentSpeed)
+    else
+        -- Turn OFF (สีเทา)
+        toggleButton.Text = "OFF"
+        Frame.BackgroundColor3 = GRAY_COLOR
+        titleLabel.BackgroundColor3 = GRAY_COLOR 
+        
+        if humanoid then
+            humanoid.WalkSpeed = DEFAULT_SPEED 
+        end
+    end
+end
+
+-- ***********************************
+-- ********** GUI Elements ***********
+-- ***********************************
+
+-- Row 1 (0px): Title (Uro Hub) - บนสุด
+titleLabel.Parent = Frame
+titleLabel.BackgroundColor3 = GRAY_COLOR
+titleLabel.BackgroundTransparency = 0
+titleLabel.BorderSizePixel = BORDER_SIZE 
+titleLabel.Position = UDim2.new(0, 0, 0, 0) 
+titleLabel.Size = UDim2.new(0, FRAME_WIDTH, 0, BUTTON_SIZE) 
+titleLabel.Font = Enum.Font.SourceSans
+titleLabel.Text = "Uro Hub" 
+titleLabel.TextColor3 = TEXT_COLOR
+titleLabel.TextScaled = true
+titleLabel.TextSize = 14.000
+titleLabel.TextWrapped = true
+
+-- Row 2 (37px): X | + | -
+local row2_y = BUTTON_SIZE * 1
+
+closebutton.Parent = Frame
+closebutton.BackgroundColor3 = GRAY_COLOR
+closebutton.Size = UDim2.new(0, BUTTON_SIZE, 0, BUTTON_SIZE) 
+closebutton.Position = UDim2.new(0, 0, 0, row2_y)
+closebutton.Text = "X"
+closebutton.TextColor3 = TEXT_COLOR
+closebutton.TextSize = 25 -- **ปรับ Text Size**
+closebutton.Font = Enum.Font.SourceSans
+closebutton.MouseButton1Click:Connect(function() Frame:Destroy() end)
+
+btn_plus1.Parent = Frame
+btn_plus1.BackgroundColor3 = GRAY_COLOR
+btn_plus1.Size = UDim2.new(0, BUTTON_SIZE, 0, BUTTON_SIZE) 
+btn_plus1.Position = UDim2.new(0, BUTTON_SIZE, 0, row2_y)
+btn_plus1.Text = "+"
+btn_plus1.TextColor3 = TEXT_COLOR
+btn_plus1.TextSize = 25 -- **ปรับ Text Size**
+btn_plus1.Font = Enum.Font.SourceSans
+btn_plus1.MouseButton1Click:Connect(function() adjustSpeed(1) end)
+
+btn_minus1.Parent = Frame
+btn_minus1.BackgroundColor3 = GRAY_COLOR
+btn_minus1.Size = UDim2.new(0, BUTTON_SIZE, 0, BUTTON_SIZE) 
+btn_minus1.Position = UDim2.new(0, BUTTON_SIZE * 2, 0, row2_y)
+btn_minus1.Text = "-"
+btn_minus1.TextColor3 = TEXT_COLOR
+btn_minus1.TextSize = 25 -- **ปรับ Text Size**
+btn_minus1.Font = Enum.Font.SourceSans
+btn_minus1.MouseButton1Click:Connect(function() adjustSpeed(-1) end)
+
+-- Row 3 (74px): ++10 | --10 | Toggle
+local row3_y = BUTTON_SIZE * 2
+
+btn_plus10.Parent = Frame
+btn_plus10.BackgroundColor3 = GRAY_COLOR
+btn_plus10.Size = UDim2.new(0, BUTTON_SIZE, 0, BUTTON_SIZE) 
+btn_plus10.Position = UDim2.new(0, 0, 0, row3_y)
+btn_plus10.Text = "++"
+btn_plus10.TextColor3 = TEXT_COLOR
+btn_plus10.TextSize = 20 -- **ปรับ Text Size**
+btn_plus10.Font = Enum.Font.SourceSans
+btn_plus10.MouseButton1Click:Connect(function() adjustSpeed(10) end)
+
+btn_minus10.Parent = Frame
+btn_minus10.BackgroundColor3 = GRAY_COLOR
+btn_minus10.Size = UDim2.new(0, BUTTON_SIZE, 0, BUTTON_SIZE) 
+btn_minus10.Position = UDim2.new(0, BUTTON_SIZE, 0, row3_y)
+btn_minus10.Text = "--"
+btn_minus10.TextColor3 = TEXT_COLOR
+btn_minus10.TextSize = 20 -- **ปรับ Text Size**
+btn_minus10.Font = Enum.Font.SourceSans
+btn_minus10.MouseButton1Click:Connect(function() adjustSpeed(-10) end)
+
+toggleButton.Parent = Frame
+toggleButton.BackgroundColor3 = GRAY_COLOR
+toggleButton.Size = UDim2.new(0, BUTTON_SIZE, 0, BUTTON_SIZE) 
+toggleButton.Position = UDim2.new(0, BUTTON_SIZE * 2, 0, row3_y)
+toggleButton.Text = "OFF"
+toggleButton.TextColor3 = TEXT_COLOR
+toggleButton.TextSize = 18 -- **ปรับ Text Size**
+toggleButton.Font = Enum.Font.SourceSans
+toggleButton.TextWrapped = true
+toggleButton.MouseButton1Click:Connect(toggleWalkSpeed)
+
+-- Row 4 (111px): x50 | ÷50 | Speed Value (Text Box/Label)
+local row4_y = BUTTON_SIZE * 3
+
+btn_plus50.Parent = Frame
+btn_plus50.BackgroundColor3 = GRAY_COLOR
+btn_plus50.Size = UDim2.new(0, BUTTON_SIZE, 0, BUTTON_SIZE) 
+btn_plus50.Position = UDim2.new(0, 0, 0, row4_y)
+btn_plus50.Text = "×"
+btn_plus50.TextColor3 = TEXT_COLOR
+btn_plus50.TextSize = 25 -- **ปรับ Text Size**
+btn_plus50.Font = Enum.Font.SourceSans
+btn_plus50.MouseButton1Click:Connect(function() adjustSpeed(50) end)
+
+btn_minus50.Parent = Frame
+btn_minus50.BackgroundColor3 = GRAY_COLOR
+btn_minus50.Size = UDim2.new(0, BUTTON_SIZE, 0, BUTTON_SIZE) 
+btn_minus50.Position = UDim2.new(0, BUTTON_SIZE, 0, row4_y)
+btn_minus50.Text = "÷"
+btn_minus50.TextColor3 = TEXT_COLOR
+btn_minus50.TextSize = 25 -- **ปรับ Text Size**
+btn_minus50.Font = Enum.Font.SourceSans
+btn_minus50.MouseButton1Click:Connect(function() adjustSpeed(-50) end)
+
+speedDisplay.Parent = Frame
+speedDisplay.BackgroundColor3 = GRAY_COLOR
+speedDisplay.Size = UDim2.new(0, BUTTON_SIZE, 0, BUTTON_SIZE) 
+speedDisplay.Position = UDim2.new(0, BUTTON_SIZE * 2, 0, row4_y)
+speedDisplay.Text = "Speed: 16"
+speedDisplay.TextColor3 = TEXT_COLOR
+speedDisplay.TextSize = 14 -- **ปรับ Text Size**
+speedDisplay.Font = Enum.Font.SourceSans
+speedDisplay.TextWrapped = true
+updateDisplay() 
+
+-- ***********************************
+-- ********** Event Handle ***********
+-- ***********************************
+
+-- จัดการเมื่อตัวละครเกิดใหม่
+localPlayer.CharacterAdded:Connect(function(character)
+    if walkSpeedEnabled then
+        wait(0.1)
+        setWalkSpeed(currentSpeed)
+    end
+end)
